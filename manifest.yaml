@@ -1,0 +1,16 @@
+manifestVersion: 1
+name: "@reethikarr/hn-digest"
+version: "2026.12.29.1"
+description: "Top Hacker News stories whose titles match your keywords, from the public HN API. Read-only, no sign-in. Method: digest."
+license: MIT
+repository: https://github.com/reethikarr/swamp-hn-digest
+visibility: public
+models:
+  - hn_digest.ts
+labels:
+  - hacker-news
+  - reading
+  - digest
+additionalFiles:
+  - extensions/docs/hn-digest/README.md
+  - extensions/docs/LICENSE
