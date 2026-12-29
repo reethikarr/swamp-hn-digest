@@ -5,6 +5,7 @@ import { z } from "npm:zod@4";
 
 const API = "https://hacker-news.firebaseio.com/v0";
 
+/** A raw item from the HN API; `null` when the item was deleted or missing. */
 export type HnItem = {
   id: number;
   title?: string;
@@ -13,6 +14,7 @@ export type HnItem = {
   by?: string;
 } | null;
 
+/** A matched story as stored in the digest resource. */
 export type Story = {
   id: number;
   title: string;
@@ -21,7 +23,11 @@ export type Story = {
   by: string;
 };
 
-// Pure: keep stories whose title contains any keyword (case-insensitive).
+/**
+ * Pure filter: keep stories whose title contains any keyword
+ * (case-insensitive), stopping once `limit` stories are collected.
+ * Missing urls fall back to the HN item page; missing score/by default to 0/"".
+ */
 export function filterStories(
   items: HnItem[],
   keywords: string[],
@@ -45,6 +51,7 @@ export function filterStories(
   return out;
 }
 
+/** Fetch `path` from the HN API and parse JSON; throws on non-2xx. */
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API}${path}`);
   if (!response.ok) {
@@ -53,6 +60,7 @@ async function getJson<T>(path: string): Promise<T> {
   return await response.json() as T;
 }
 
+/** The subset of the swamp method context this model uses. */
 type Context = {
   writeResource: (
     spec: string,
@@ -61,10 +69,12 @@ type Context = {
   ) => Promise<unknown>;
 };
 
+/** Swamp model definition for `@reethikarr/hn-digest`. */
 export const model = {
   type: "@reethikarr/hn-digest",
   version: "2026.12.29.1",
   resources: {
+    /** Resource spec: the latest keyword-matched digest, kept 7 days. */
     digest: {
       description: "Top HN stories whose titles match the keywords",
       schema: z.object({
@@ -84,6 +94,7 @@ export const model = {
     },
   },
   methods: {
+    /** Method: scan the top 100 HN stories and write matches to `digest`. */
     digest: {
       description: "Scan HN top stories and keep titles matching any keyword",
       arguments: z.object({
